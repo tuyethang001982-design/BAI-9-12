@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đấu Trường Chủ Sở Hữu - Pro Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Quicksand:wght@400;600;700&display=swap');
+        
+        :root {
+            --neon-blue: #00f2ff;
+            --neon-purple: #bc13fe;
+            --neon-pink: #ff0055;
+            --dark-bg: #0a0e17;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--dark-bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(188, 19, 254, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 242, 255, 0.15) 0px, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .title-font { font-family: 'Orbitron', sans-serif; letter-spacing: 2px; }
+
+        .cyber-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            padding: 12px 20px;
+            border-radius: 12px;
+            color: white;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .cyber-input:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .option-card {
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .option-card:hover {
+            transform: translateX(10px);
+            background: rgba(0, 242, 255, 0.1);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.3);
+        }
+
+        .option-card.correct {
+            background-color: rgba(16, 185, 129, 0.2) !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .option-card.wrong {
+            background-color: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .timer-glow {
+            text-shadow: 0 0 10px var(--neon-pink);
+            color: var(--neon-pink);
+        }
+
+        .hidden { display: none; }
+
+        .btn-neon {
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .btn-neon:hover:not(:disabled) {
+            background: var(--neon-blue);
+            color: #000;
+            box-shadow: 0 0 30px var(--neon-blue);
+        }
+
+        .btn-neon-purple {
+            background: transparent;
+            border: 2px solid var(--neon-purple);
+            color: var(--neon-purple);
+            text-shadow: 0 0 5px var(--neon-purple);
+            box-shadow: 0 0 15px rgba(188, 19, 254, 0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-neon-purple:hover:not(:disabled) {
+            background: var(--neon-purple);
+            color: #fff;
+            box-shadow: 0 0 35px var(--neon-purple);
+            transform: translateY(-2px);
+        }
+
+        .btn-neon-purple:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #444;
+            color: #666;
+            text-shadow: none;
+        }
+
+        .admin-test-btn {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            font-size: 10px;
+            color: rgba(255,255,255,0.2);
+            cursor: pointer;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container animate__animated animate__fadeIn" id="main-frame">
+    <div class="h-1 bg-gradient-to-r from-cyan-500 via-purple-500 to-pink-500 w-full"></div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="p-8 md:p-12 text-center">
+        <div class="text-7xl mb-6">🚲</div>
+        <h1 class="title-font text-3xl md:text-5xl mb-6 font-bold uppercase">ĐẤU TRƯỜNG<br><span class="text-cyan-400">CHỦ SỞ HỮU</span></h1>
+        
+        <div id="input-fields" class="max-w-xs mx-auto space-y-4 mb-8">
+            <input type="text" id="student-name" placeholder="Họ và tên..." class="cyber-input">
+            <input type="text" id="student-class" placeholder="Lớp (Ví dụ: 12A1)..." class="cyber-input">
+        </div>
+        
+        <button id="start-btn" onclick="startGame()" class="title-font btn-neon text-lg py-4 px-10 rounded-full font-bold uppercase tracking-widest">
+            BẮT ĐẦU CHƠI
+        </button>
+        
+        <div id="already-played-msg" class="hidden mt-6 p-4 bg-red-900/30 border border-red-500 rounded-xl text-red-200">
+            Hệ thống ghi nhận bạn đã gửi kết quả trước đó. Mỗi học sinh chỉ được làm bài 01 lần.
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hidden p-8">
+        <div class="flex justify-between items-center mb-6 bg-black/30 p-4 rounded-2xl border border-white/5">
+            <div>
+                <span class="text-[10px] text-gray-500 block uppercase font-bold">Thời gian</span>
+                <span id="timer-display" class="title-font text-2xl timer-glow font-bold">03:00</span>
+            </div>
+            <div class="text-right">
+                <span class="text-[10px] text-gray-500 block uppercase font-bold">Điểm số</span>
+                <span id="score-label" class="title-font text-2xl text-cyan-400 font-bold">0000</span>
+            </div>
+        </div>
+
+        <div class="bg-white/5 rounded-3xl p-6 mb-6 border border-white/10 text-center">
+            <div id="scenario-image" class="text-6xl mb-4"></div>
+            <h2 id="scenario-text" class="text-lg font-bold leading-relaxed"></h2>
+        </div>
+
+        <div id="options-container" class="grid grid-cols-1 gap-3 mb-4"></div>
+
+        <div id="result-box" class="hidden animate__animated animate__fadeInUp">
+            <div class="bg-gray-900 border border-white/20 rounded-3xl p-6">
+                <p id="lesson-text" class="text-gray-300 text-sm italic mb-4"></p>
+                <button onclick="nextQuestion()" class="w-full btn-neon title-font py-4 rounded-2xl font-bold uppercase">
+                    TIẾP TỤC ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="hidden p-8 md:p-12 text-center">
+        <div class="text-8xl mb-6">🏆</div>
+        <h2 class="title-font text-3xl mb-1 uppercase font-bold">KẾT THÚC</h2>
+        <div id="final-user-display" class="text-cyan-400 font-bold mb-6"></div>
+        
+        <div class="bg-white/5 rounded-3xl p-8 mb-8 border border-white/10">
+            <div class="text-[10px] text-gray-500 uppercase mb-2">Điểm số của bạn</div>
+            <div class="text-7xl font-black text-white" id="final-score">0/5</div>
+        </div>
+
+        <div class="flex flex-col gap-4 items-center">
+             <button id="submit-btn" onclick="submitToGoogleForm()" class="title-font btn-neon-purple py-5 px-12 rounded-full uppercase tracking-widest font-bold w-full max-w-sm">
+                📤 GỬI KẾT QUẢ LÊN LỚP
+            </button>
+             <p class="text-xs text-gray-500">Lưu ý: Bạn chỉ có một cơ hội gửi điểm duy nhất.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scenarios = [
+        { text: "Khi mượn xe bạn đi học, ai giữ quyền CHIẾM HỮU?", image: "🤝", correctIndex: 0, lesson: "Người đang trực tiếp cầm lái/giữ xe là người chiếm hữu.", options: ["Người mượn", "Chủ sở hữu", "Cảnh sát"] },
+        { text: "Bạn dùng xe đi ship hàng kiếm tiền. Đây là quyền gì?", image: "💰", correctIndex: 1, lesson: "Khai thác giá trị kinh tế là quyền Sử dụng.", options: ["Chiếm hữu", "Sử dụng", "Định đoạt"] },
+        { text: "Bạn bán xe cho người khác. Đây là quyền gì?", image: "🏚️", correctIndex: 2, lesson: "Bán/Tặng là thay đổi số phận pháp lý - Quyền Định đoạt.", options: ["Chiếm hữu", "Sử dụng", "Định đoạt"] },
+        { text: "Bạn cất xe vào kho và khóa lại. Đây là quyền gì?", image: "🔒", correctIndex: 0, lesson: "Nắm giữ và quản lý thực tế là quyền Chiếm hữu.", options: ["Chiếm hữu", "Sử dụng", "Định đoạt"] },
+        { text: "Người thuê xe tự ý sơn lại xe. Họ vi phạm quyền gì?", image: "🎨", correctIndex: 2, lesson: "Chỉ chủ sở hữu mới có quyền thay đổi hình dáng (Định đoạt).", options: ["Chiếm hữu", "Sử dụng", "Định đoạt"] }
+    ];
+
+    let currentQuestion = 0, score = 0, timeLeft = 180, timerInterval, studentInfo = { name: '', class: '' };
+
+    // Kiểm tra trạng thái đã chơi khi tải trang
+    window.onload = function() {
+        if (localStorage.getItem('game_played_v1')) {
+            document.getElementById('input-fields').classList.add('hidden');
+            document.getElementById('start-btn').classList.add('hidden');
+            document.getElementById('already-played-msg').classList.remove('hidden');
+        }
+    };
+
+    function startGame() {
+        const name = document.getElementById('student-name').value;
+        const className = document.getElementById('student-class').value;
+        if (!name || !className) { alert("Vui lòng nhập Tên và Lớp!"); return; }
+        
+        studentInfo = { name, class: className };
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        startTimer(); showQuestion();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            const m = Math.floor(timeLeft/60), s = timeLeft%60;
+            document.getElementById('timer-display').innerText = `${m}:${s<10?'0':''}${s}`;
+            if (timeLeft <= 0) showEndScreen();
+        }, 1000);
+    }
+
+    function showQuestion() {
+        const s = scenarios[currentQuestion];
+        document.getElementById('scenario-text').innerText = s.text;
+        document.getElementById('scenario-image').innerText = s.image;
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        document.getElementById('result-box').classList.add('hidden');
+        s.options.forEach((opt, i) => {
+            const b = document.createElement('div');
+            b.className = "option-card p-4 rounded-2xl font-bold";
+            b.innerText = opt;
+            b.onclick = () => {
+                if (i === s.correctIndex) { score += 200; b.classList.add('correct'); }
+                else { b.classList.add('wrong'); }
+                document.getElementById('score-label').innerText = score.toString().padStart(4, '0');
+                document.getElementById('lesson-text').innerText = s.lesson;
+                document.getElementById('result-box').classList.remove('hidden');
+                document.querySelectorAll('.option-card').forEach(c => c.style.pointerEvents = 'none');
+            };
+            container.appendChild(b);
+        });
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < scenarios.length) showQuestion(); else showEndScreen();
+    }
+
+    function showEndScreen() {
+        clearInterval(timerInterval);
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.remove('hidden');
+        document.getElementById('final-score').innerText = `${score/200}/5`;
+        document.getElementById('final-user-display').innerText = `${studentInfo.name.toUpperCase()} - ${studentInfo.class}`;
+    }
+
+    function submitToGoogleForm() {
+        const formID = "1FAIpQLSctBav9flrpXeJwGanaEGNUeGRj_g5okzYhvGzvj5XmklvGyg"; 
+        const entryTen = "1636254160"; 
+        const entryLop = "928469614"; 
+        const entryDiem = "1256154969"; 
+
+        const baseURL = `https://docs.google.com/forms/d/e/${formID}/viewform`;
+        const result = `${score/200}/5 (${score} điểm)`;
+        
+        const fullURL = `${baseURL}?entry.${entryTen}=${encodeURIComponent(studentInfo.name)}&entry.${entryLop}=${encodeURIComponent(studentInfo.class)}&entry.${entryDiem}=${encodeURIComponent(result)}`;
+
+        // Mở form
+        window.open(fullURL, '_blank');
+        
+        // Đánh dấu là đã chơi để ngăn chơi lại
+        localStorage.setItem('game_played_v1', 'true');
+        
+        const btn = document.getElementById('submit-btn');
+        btn.innerText = "ĐÃ GỬI - HỆ THỐNG ĐÃ KHOÁ";
+        btn.disabled = true;
+        btn.style.opacity = "0.5";
+        
+        // Sau 2 giây tự động thông báo học sinh
+        setTimeout(() => {
+            alert("Kết quả đã được ghi nhận. Bạn không thể thực hiện lại bài thi này.");
+        }, 1000);
+    }
+</script>
+</body>
+</html>
